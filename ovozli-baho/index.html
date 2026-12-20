@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ovozli baholash sinovi</title>
+<meta name="claude:search" content="Ovozli baholash sinovi: o'qituvchi savollar sonini kiritadi, o'quvchi nechta savolga to'g'ri javob berganini ovoz bilan aytadi, sahifa sonni o'zbek yoki rus tilida taniydi va bahoni katta harflar bilan ko'rsatadi. Tanish ishonchliligini o'lchash uchun har natijani to'g'ri yoki xato deb belgilash va statistika bor.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f7,#12161b);--card:light-dark(#fff,#1c2229);--ink:light-dark(#14202b,#e8edf2);--mu:light-dark(#5b6b78,#9aa8b4);--ln:light-dark(#d9e0e6,#2c3540);--ac:#1f6feb;--g5:#1a9850;--g4:#4c9be8;--g3:#e8a317;--g2:#d73027}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:720px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:22px;margin:4px 0 12px;line-height:1.15}
+h2{font-size:16px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row>div{flex:1 1 120px}
+label{display:block;font-size:13px;color:var(--mu);margin-bottom:3px}
+input,select{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+button{font:inherit;border:0;border-radius:12px;min-height:44px;padding:10px 14px;cursor:pointer;background:var(--ln);color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+#mic{width:100%;min-height:96px;font-size:22px;font-weight:700;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;gap:12px}
+#mic.on{background:#d73027;animation:p 1.2s infinite}
+@media(prefers-reduced-motion:reduce){#mic.on{animation:none}}
+@keyframes p{50%{opacity:.75}}
+#res{text-align:center;padding:18px 10px;border-radius:14px;margin-top:12px;background:var(--bg);border:2px solid var(--ln)}
+#big{font-size:56px;font-weight:800;line-height:1.05}
+#sub{font-size:20px;font-weight:600;margin-top:4px}
+#heard{color:var(--mu);font-size:14px;margin-top:8px;word-break:break-word}
+#live{color:var(--mu);font-size:14px;min-height:21px;text-align:center;margin-top:8px}
+.g5{border-color:var(--g5)!important}.g5 #big{color:var(--g5)}
+.g4{border-color:var(--g4)!important}.g4 #big{color:var(--g4)}
+.g3{border-color:var(--g3)!important}.g3 #big{color:var(--g3)}
+.g2{border-color:var(--g2)!important}.g2 #big{color:var(--g2)}
+.chk{display:flex;gap:10px;margin-top:12px}
+.chk button{flex:1;font-weight:700}
+#ok{background:var(--g5);color:#fff}#bad{background:var(--g2);color:#fff}
+#keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+#keys button{font-size:18px;font-weight:700;padding:6px}
+.scale{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.scale span{padding:4px 9px;border-radius:8px;font-size:14px;font-weight:600;color:#fff}
+#stat{font-size:18px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--ln);text-align:left}
+.scroll{overflow-x:auto}
+.mu{color:var(--mu);font-size:13px}
+.warn{color:#d73027;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Ovozli baholash: sinov</h1>
+
+<div class="card">
+  <div class="row">
+    <div><label for="tot">Savollar soni</label><input id="tot" type="number" inputmode="numeric" min="1" max="30" value="10"></div>
+    <div><label for="lang">Tanish tili</label>
+      <select id="lang"><option value="uz-UZ">O'zbekcha</option><option value="ru-RU">Русский</option></select></div>
+    <div><label for="nm">O'quvchi (ixtiyoriy)</label><input id="nm" placeholder="Masalan: Aliyev Vali"></div>
+  </div>
+  <div class="scale" id="scale"></div>
+  <details style="margin-top:10px"><summary class="mu">Baholash chegaralari (%)</summary>
+    <div class="row" style="margin-top:8px">
+      <div><label for="t5">5 baho, kamida</label><input id="t5" type="number" value="86"></div>
+      <div><label for="t4">4 baho, kamida</label><input id="t4" type="number" value="71"></div>
+      <div><label for="t3">3 baho, kamida</label><input id="t3" type="number" value="56"></div>
+    </div>
+  </details>
+</div>
+
+<div class="card">
+  <button id="mic"><span id="micT">🎤 Bosing va sonni ayting</span></button>
+  <div id="live"></div>
+  <div id="res"><div id="big">—</div><div id="sub">Natija shu yerda chiqadi</div><div id="heard"></div></div>
+  <div class="chk"><button id="ok">✓ To'g'ri eshitdi</button><button id="bad">✗ Xato eshitdi</button></div>
+  <div id="env" class="mu" style="margin-top:10px"></div>
+</div>
+
+<div class="card">
+  <h2>Qo'lda kiritish (ovoz ishlamasa)</h2>
+  <div id="keys"></div>
+</div>
+
+<div class="card">
+  <h2>Ishonchlilik</h2>
+  <div id="stat">Hali sinov yo'q</div>
+  <div class="mu">Har natijadan keyin «To'g'ri» yoki «Xato» ni bosing: necha foiz to'g'ri eshitgani shu yerda hisoblanadi.</div>
+  <div class="scroll" style="margin-top:10px"><table><thead><tr><th>#</th><th>O'quvchi</th><th>Eshitildi</th><th>Son</th><th>Baho</th><th>Til</th><th>✓/✗</th></tr></thead><tbody id="log"></tbody></table></div>
+  <div class="row" style="margin-top:10px"><button id="copy">Jurnalni nusxalash</button><button id="clr">Tozalash</button></div>
+</div>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Son so'zlari (o'zbek lotin/kirill, rus kirill/lotin) ---------- */
+// t: u = birlik (0-9), t = o'nlik (10,20,30), x = tayyor son (11-19 rus)
+const W=[];
+const add=(v,t,...ws)=>ws.forEach(w=>W.push([w,v,t]));
+// o'zbekcha (apostroflar olib tashlangan holda)
+add(0,'u','nol','nul','нол','нул');
+add(1,'u','bir','бир');add(2,'u','ikki','iki','икки','ики');add(3,'u','uch','уч');
+add(4,'u','tort','turt','тўрт','торт','турт');add(5,'u','besh','беш');
+add(6,'u','olti','олти','алти');add(7,'u','yetti','etti','етти','йетти');
+add(8,'u','sakkiz','sakiz','саккиз','сакиз');add(9,'u','toqqiz','toqiz','tuqqiz','tokkiz','tukkiz','тўққиз','тоққиз','туккиз','тоқиз');
+add(10,'t','on','ўн','он','ун');add(20,'t','yigirma','йигирма','игирма');add(30,'t','ottiz','отиз','ўттиз','оттиз','утиз');
+// ruscha
+add(0,'u','ноль','нуль','nol','nul');add(1,'u','один','одна','одно','odin','odna');
+add(2,'u','два','две','dva','dve');add(3,'u','три','tri');add(4,'u','четыре','chetyre','chetire');
+add(5,'u','пять','pyat','pyat');add(6,'u','шесть','shest');add(7,'u','семь','sem');
+add(8,'u','восемь','vosem');add(9,'u','девять','devyat');
+add(10,'t','десять','desyat');add(20,'t','двадцать','dvadtsat');add(30,'t','тридцать','tridtsat');
+[['одиннадцать',11],['двенадцать',12],['тринадцать',13],['четырнадцать',14],['пятнадцать',15],['шестнадцать',16],['семнадцать',17],['восемнадцать',18],['девятнадцать',19]].forEach(([w,v])=>add(v,'x',w));
+
+function lev(a,b){const m=a.length,n=b.length;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){let c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function word(tok){
+  // qo'shimchalarni olib tashlash: oltita, 6ta, o'ntasi, шестой
+  let cands=[tok,tok.replace(/(tasini|tasi|tani|ta|тасини|таси|та)$/,'')];
+  for(const c of cands){if(!c)continue;const e=W.find(w=>w[0]===c);if(e)return e}
+  for(const c of cands){
+    if(c.length<4)continue;
+    let best=null,bd=9;
+    for(const w of W){if(w[0].length<4)continue;const d=lev(c,w[0]);if(d<bd){bd=d;best=w}}
+    if(best&&bd<=(c.length>=7?2:1))return best;
+  }
+  return null;
+}
+function parseNum(text){
+  const s=text.toLowerCase().replace(/[ʻʼ‘’`'ʹ]/g,'').replace(/ё/g,'е');
+  const d=s.match(/\d+/);if(d)return +d[0];
+  const toks=s.split(/[^a-zа-яўқғҳ]+/i).filter(Boolean);
+  let val=null,i=0;
+  for(;i<toks.length;i++){const w=word(toks[i]);if(!w)continue;
+    if(w[2]==='t'){val=w[1];const n=toks[i+1]&&word(toks[i+1]);if(n&&n[2]==='u'&&n[1]>0)val+=n[1];return val}
+    return w[1];
+  }
+  return null;
+}
+
+/* ---------- Baho ---------- */
+const T=()=>[+$('t5').value||86,+$('t4').value||71,+$('t3').value||56];
+function grade(k,n){const p=k/n*100,[a,b,c]=T();return p>=a?5:p>=b?4:p>=c?3:2}
+const GC={5:'var(--g5)',4:'var(--g4)',3:'var(--g3)',2:'var(--g2)'};
+function drawScale(){
+  const n=Math.max(1,+$('tot').value||10),g={};
+  for(let k=0;k<=n;k++)(g[grade(k,n)]??=[]).push(k);
+  $('scale').innerHTML=[5,4,3,2].filter(x=>g[x]).map(x=>{const a=g[x];return `<span style="background:${GC[x]}">${x} baho: ${a.length>1?a[0]+'–'+a.at(-1):a[0]}</span>`}).join('');
+  $('keys').innerHTML=Array.from({length:n+1},(_,k)=>`<button data-k="${k}">${k}</button>`).join('');
+}
+
+/* ---------- Jurnal ---------- */
+let log=[];try{log=JSON.parse(localStorage.getItem('ovozliBaho')||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem('ovozliBaho',JSON.stringify(log))}catch(e){}};
+let cur=null;
+function show(heard,alts,k,src){
+  const n=Math.max(1,+$('tot').value||10),nm=$('nm').value.trim()||('O\'quvchi '+(log.length+1));
+  const r=$('res');r.className='';
+  if(k==null){$('big').textContent='?';$('sub').textContent='Son tushunilmadi, yana ayting';
+    $('heard').textContent=heard?'Eshitildi: «'+heard+'»':'';cur={nm,heard,k:null,g:null,lang:src,ok:null};return}
+  if(k>n){$('big').textContent=k;$('sub').innerHTML='<span class="warn">'+n+' dan katta son, qayta ayting</span>';
+    $('heard').textContent='Eshitildi: «'+heard+'»';cur={nm,heard,k,g:null,lang:src,ok:null};return}
+  const g=grade(k,n);r.className='g'+g;
+  $('big').textContent=g+' baho';$('sub').textContent=nm+': '+k+'/'+n+' ('+Math.round(k/n*100)+'%)';
+  $('heard').textContent=heard?('Eshitildi: «'+heard+'»'+(alts.length>1?'  ·  variantlar: '+alts.slice(1).join(' | '):'')):'Qo\'lda kiritildi';
+  cur={nm,heard:heard||'(qo\'lda)',k,n,g,lang:src,ok:null};
+}
+function mark(ok){if(!cur||cur.heard==="(qo'lda)")return;cur.ok=ok;log.push(cur);cur=null;save();render();
+  $('res').className='';$('big').textContent='—';$('sub').textContent=ok?'Belgilandi ✓  Keyingi o\'quvchi':'Belgilandi ✗  Keyingi o\'quvchi';$('heard').textContent='';$('nm').value=''}
+function render(){
+  const m=log.filter(x=>x.ok!=null),ok=m.filter(x=>x.ok).length;
+  const by=l=>{const a=m.filter(x=>x.lang===l);return a.length?` · ${l==='uz-UZ'?'O\'zbekcha':'Ruscha'}: ${a.filter(x=>x.ok).length}/${a.length}`:''};
+  $('stat').textContent=m.length?`To'g'ri eshitdi: ${ok}/${m.length} (${Math.round(ok/m.length*100)}%)`+by('uz-UZ')+by('ru-RU'):'Hali sinov yo\'q';
+  $('log').innerHTML=log.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.nm)}</td><td>${esc(x.heard)}</td><td>${x.k??'?'}</td><td>${x.g??'—'}</td><td>${x.lang==='ru-RU'?'ru':'uz'}</td><td>${x.ok?'✓':'✗'}</td></tr>`).reverse().join('');
+}
+
+/* ---------- Ovozni tanish ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,on=false,dict=null;
+function setOn(v){on=v;$('mic').classList.toggle('on',v);$('micT').textContent=v?'🔴 Eshityapman… gapiring':'🎤 Bosing va sonni ayting'}
+function handle(alts,src){
+  let k=null;for(const a of alts){k=parseNum(a);if(k!=null)break}
+  show(alts[0]||'',alts,k,src);
+}
+function startSR(){
+  const lang=$('lang').value;
+  rec=new SR();rec.lang=lang;rec.interimResults=true;rec.maxAlternatives=5;rec.continuous=false;
+  let done=false;
+  rec.onresult=e=>{const r=e.results[e.results.length-1];
+    if(!r.isFinal){$('live').textContent=r[0].transcript;return}
+    done=true;$('live').textContent='';handle(Array.from(r,a=>a.transcript.trim()),lang)};
+  rec.onerror=e=>{setOn(false);$('live').textContent='';
+    const m={'not-allowed':'Mikrofonga ruxsat berilmadi','no-speech':'Ovoz eshitilmadi, yana bosing','network':'Internet yo\'q: bu usul internet talab qiladi','language-not-supported':'Bu til qo\'llanmaydi','audio-capture':'Mikrofon topilmadi'}[e.error]||('Xato: '+e.error);
+    $('sub').textContent=m;$('big').textContent='!';$('res').className='';
+    if(e.error==='not-allowed'&&dict){window.__noSR=true;$('sub').textContent='Claude diktovkasiga o\'tildi: yana bosing';$('env').textContent='Ovoz tanish: Claude diktovkasi'}};
+  rec.onend=()=>{setOn(false);if(!done)$('live').textContent=''};
+  try{rec.start();setOn(true)}catch(e){setOn(false)}
+}
+function startDict(){
+  dict.start().catch(()=>{setOn(false);$('sub').textContent='Mikrofonga ruxsat berilmadi'});
+  setOn(true);
+}
+$('mic').addEventListener('click',()=>{
+  if(on){if(rec)rec.stop();if(dict)dict.stop();setOn(false);return}
+  if(SR&&!window.__noSR)startSR();
+  else if(dict)startDict();
+  else $('sub').textContent='Bu brauzerda ovoz tanish yo\'q. Telefonda Chrome orqali oching.';
+});
+window.claude?.use?.('dictation').then(d=>{if(!d)return;dict=d;
+  d.onPartial(({text})=>$('live').textContent=text);
+  d.onFinal(({text})=>{$('live').textContent='';setOn(false);d.stop().catch(()=>{});handle([text.trim()],'claude')});
+  d.onState(({state})=>{if(state!=='listening')setOn(false)});
+  if(!SR)$('env').textContent='Ovoz tanish: Claude diktovkasi';
+}).catch(()=>{});
+
+$('env').textContent=SR?'Ovoz tanish: brauzerning o\'zida (Google). Internet kerak.':'Bu brauzerda ovoz tanish topilmadi: Android telefonda Chrome orqali oching.';
+$('ok').addEventListener('click',()=>mark(true));
+$('bad').addEventListener('click',()=>mark(false));
+$('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show('',[],+b.dataset.k,'qo\'lda')});
+['tot','t5','t4','t3'].forEach(i=>$(i).addEventListener('input',drawScale));
+$('copy').addEventListener('click',()=>{const t=log.map((x,i)=>[i+1,x.nm,x.heard,x.k??'?',x.g??'',x.lang,x.ok?'to\'g\'ri':'xato'].join('\t')).join('\n');
+  navigator.clipboard?.writeText(t).then(()=>$('copy').textContent='Nusxalandi ✓',()=>$('copy').textContent='Nusxalab bo\'lmadi')});
+$('clr').addEventListener('click',()=>{if($('clr').dataset.y){log=[];save();render();$('clr').textContent='Tozalash';delete $('clr').dataset.y}else{$('clr').dataset.y=1;$('clr').textContent='Rostdan tozalansinmi? Yana bosing'}});
+drawScale();render();
+window.__parseNum=parseNum;
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
